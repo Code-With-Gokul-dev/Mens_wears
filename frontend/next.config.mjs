@@ -2,7 +2,9 @@
 
 const proxyUrl = process.env.BACKEND_URL
 const nextConfig = {
-
+  experimental: {
+    proxyClientMaxBodySize: '200mb',
+  },
   images: {
     remotePatterns: [
       {

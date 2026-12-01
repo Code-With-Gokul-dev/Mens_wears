@@ -1,7 +1,7 @@
 import jwt from "jsonwebtoken";
 
 
-const auth = (req, res, next) => {
+export const auth = (req, res, next) => {
     // Get the token in header
     const authHeader = req.headers.Authorization || req.headers.authorization;
     const bearerToken = authHeader?.startsWith("Bearer ") ? authHeader.split(" ")[1] : null;
@@ -11,29 +11,31 @@ const auth = (req, res, next) => {
 
     const token = bearerToken || cookieToken;
 
-    // validate the token is exist
+    // validate the token exists
     if (!token) {
-
         return res.status(401).json({
-            message: "Access denied, No token Provided."
-        })
+            message: "Access denied. No token provided."
+        });
     }
 
     try {
-
-        const verfiyToken = jwt.verify(token, process.env.JWT_SECRET_KEY);
-        req.user = verfiyToken;
-
+        const verifyToken = jwt.verify(token, process.env.JWT_SECRET_KEY);
+        req.user = verifyToken;
         next();
     } catch (e) {
-
         return res.status(403).json({
-            message: "Invalid or Expired Token."
-        })
+            message: "Invalid or expired token."
+        });
     }
+};
 
-
-}
-
+export const adminOnly = (req, res, next) => {
+    if (!req.user || req.user.role !== "admin") {
+        return res.status(403).json({
+            message: "Forbidden: Admin privileges required."
+        });
+    }
+    next();
+};
 
 export default auth;

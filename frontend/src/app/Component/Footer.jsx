@@ -8,7 +8,7 @@ import { RiInstagramFill } from 'react-icons/ri'
 
 const Footer = () => {
   return (
-    <section className='bg-black relative w-full  justify-center flex flex-col items-center gap-10 text-gray-400 p-5 md:p-10'>
+    <footer className='bg-black relative w-full  justify-center flex flex-col items-center gap-10 text-gray-400 p-5 md:p-10'>
       {/* Brand Grid Container */}
       <div className='grid gap-12 grid-cols-1 md:grid-cols-4 md:justify-items-center w-full'>
 
@@ -100,7 +100,7 @@ const Footer = () => {
           <p>© {new Date().getFullYear()} X Wears. All rights reserved.</p>
         </div>
       </div>
-    </section>
+    </footer>
   )
 }
 

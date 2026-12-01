@@ -1,59 +1,78 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import { logOut } from "@/app/features/authStore/authServices";
 
-const backendUrl = "/api";
+const rawBaseQuery = fetchBaseQuery({
+    baseUrl: "/api",
+    credentials: "include", // Sends httpOnly cookies automatically
+});
+
+// Interceptor: Handle 401 Unauthorized by clearing stale client auth
+const baseQueryWithReauth = async (args, api, extraOptions) => {
+    const result = await rawBaseQuery(args, api, extraOptions);
+
+    if (result.error && result.error.status === 401) {
+        // Do not dispatch logout if login/register themselves returned 401
+        const url = typeof args === "string" ? args : args?.url;
+        if (url !== "/login" && url !== "/register") {
+            api.dispatch(logOut());
+        }
+    }
+    return result;
+};
 
 export const baseApi = createApi({
     reducerPath: "baseApi",
-    baseQuery: fetchBaseQuery({
-        baseUrl: backendUrl,
-        credentials: "include"
-    }),
-
-    // Tags for caching
-    tagTypes: ["User", "Products", "Orders", "Cart"],
-
+    baseQuery: baseQueryWithReauth,
+    tagTypes: ["User", "Cart", "Orders", "Products"],
     endpoints: (builder) => ({
-        //    Login Api 
-        loginApi: builder.mutation({
-            query: (credentials) => ({
-                url: "/login",
-                method: "POST",
-                body: credentials,
-            }),
-            invalidatesTags: ["User", "Cart"],
-        }),
-        // register the new user
+        // 1. SIGN UP
         registerUser: builder.mutation({
             query: (userData) => ({
                 url: "/register",
                 method: "POST",
                 body: userData,
             }),
+            invalidatesTags: (result, error) => (error ? [] : ["User", "Cart"]),
         }),
-        // get user data after login
+
+        // 2. SIGN IN
+        loginApi: builder.mutation({
+            query: (credentials) => ({
+                url: "/login",
+                method: "POST",
+                body: credentials,
+            }),
+            invalidatesTags: (result, error) => (error ? [] : ["User", "Cart"]),
+        }),
+
+        // 3. ME (Hydration)
         getMe: builder.query({
             query: () => "/me",
-            providesTags: ["User"]
-
+            providesTags: ["User"],
         }),
-        // logout user 
+
+        // 4. LOGOUT
         logout: builder.mutation({
             query: () => ({
                 url: "/logout",
                 method: "POST",
-                credentials: "include"
             }),
-            invalidatesTags: ["User", "Cart"]
-        })
+            async onQueryStarted(_, { dispatch, queryFulfilled }) {
+                try {
+                    await queryFulfilled;
+                } finally {
+                    dispatch(logOut());
+                    dispatch(baseApi.util.resetApiState());
+                }
+            },
+        }),
     }),
 });
 
-
-
 export const {
-    useLoginApiMutation,
     useRegisterUserMutation,
-    useLazyGetMeQuery,
+    useLoginApiMutation,
     useGetMeQuery,
-    useLogoutMutation
+    useLazyGetMeQuery,
+    useLogoutMutation,
 } = baseApi;
