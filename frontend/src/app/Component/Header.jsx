@@ -4,13 +4,13 @@ import Link from 'next/link'
 import React, { useState } from 'react'
 import { navLinks } from '../../../data/links'
 import { Menu, Search, ShoppingCart, User2 } from 'lucide-react'
-import { useCart } from '../../../context/cartContext'
+import { useCart } from '@/context/cartContext'
 import { useSelector } from 'react-redux'
 import LogoComponent from './logoComponent'
 
 const Header = () => {
   const { openCart } = useCart()
-  const cartItemsCount = useSelector((state) => state.auth?.user?.cart?.items);
+  const cartItems = useSelector((state) => state.items?.items || state.items?.value || []);
   const user = useSelector((state) => state.auth.user);
 
   return (
@@ -60,12 +60,13 @@ const Header = () => {
 
         {/* Cart Icon  */}
         <button onClick={openCart} className='relative w-7 h-7 cursor-pointer hover:scale-115 transition-transform duration-300 ease-in-out '>
-          <div className='absolute -right-2 -top-4 font-semibold rounded-full  text-center px-2 py-1 text-xs text-white   font-caveat bg-red-500'>
-            {
-              cartItemsCount !== null && cartItemsCount?.length > 0
-              && (<p> {cartItemsCount.length}</p>)
-            }
-          </div>
+          {
+            cartItems.length > 0 && (
+              <div className='absolute -right-2 -top-4 font-semibold rounded-full text-center px-2 py-1 text-xs text-white font-caveat bg-red-500'>
+                <p>{cartItems.length}</p>
+              </div>
+            )
+          }
           <ShoppingCart className='text-white' />
         </button>
       </nav>

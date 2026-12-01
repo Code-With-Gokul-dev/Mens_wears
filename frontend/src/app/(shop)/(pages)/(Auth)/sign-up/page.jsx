@@ -21,8 +21,11 @@ const Page = () => {
     const {
         handleSubmit,
         register,
+        watch,
         formState: { errors, isValid }
-    } = useForm({ mode: "onChange" })
+    } = useForm({ mode: "onChange" });
+
+    const passwordValue = watch("password");
 
     const [registerUser, { isLoading, error }] = useRegisterUserMutation();
     const [getUser, { isLoading: isProfileLoading }] = useLazyGetMeQuery();
@@ -40,26 +43,28 @@ const Page = () => {
             }
         }
         try {
-
             const registerNewUser = await registerUser(processedData).unwrap();
 
             if (registerNewUser) {
-                const me = await getUser().unwrap();
-                const actualUser = me?.user || me?.data || me;
+                let actualUser = registerNewUser?.user;
+                if (!actualUser) {
+                    try {
+                        const me = await getUser().unwrap();
+                        actualUser = me?.user || me?.data || me;
+                    } catch (_) {}
+                }
 
-                // 3. Dispatch again with both token and the newly fetched user data
-                dispatch(setCredentials({
-                    user: actualUser,
-                }));
-
-
+                if (actualUser) {
+                    dispatch(setCredentials({
+                        user: actualUser,
+                    }));
+                }
             }
-            // 4. Redirect after everything is successfully loaded
-            Notify("Register successfull", "success")
-            navigate.push("/")
+            Notify("Registered successfully", "success");
+            navigate.push("/");
 
         } catch (e) {
-            Notify("Registration failed. Please try again.", "error");
+            Notify(e?.data?.message || "Registration failed. Please try again.", "error");
         }
     }
 
@@ -106,7 +111,7 @@ const Page = () => {
                                     inputName="first_name"
                                     rules={{ required: "First name is required" }}
                                     errors={errors}
-                                    style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black"
+                                    style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black placeholder:text-gray-400"
                                 />
                             </div>
                             <div className='w-full'>
@@ -117,7 +122,7 @@ const Page = () => {
                                     inputName="last_name"
                                     rules={{ required: "Last name is required" }}
                                     errors={errors}
-                                    style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black"
+                                    style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black placeholder:text-gray-400"
                                 />
                             </div>
                         </div>
@@ -137,7 +142,7 @@ const Page = () => {
                                     }
                                 }}
                                 errors={errors}
-                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black"
+                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black placeholder:text-gray-400"
                             />
                         </div>
 
@@ -153,7 +158,7 @@ const Page = () => {
                                     minLength: { value: 6, message: "Must be at least 6 characters" }
                                 }}
                                 errors={errors}
-                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black"
+                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black placeholder:text-gray-400"
                             />
                         </div>
 
@@ -169,17 +174,17 @@ const Page = () => {
                                     validate: (value) => value === passwordValue || "Passwords do not match"
                                 }}
                                 errors={errors}
-                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black"
+                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black placeholder:text-gray-400"
                             />
                         </div>
 
                         <button
                             type="submit"
                             disabled={!isValid}
-                            className='text-black bg-pink-600 cursor-pointer p-2 rounded font-semibold disabled:bg-pink-500  disabled:cursor-not-allowed transition-opacity'
+                            className='text-white bg-pink-600 cursor-pointer p-2 rounded font-semibold disabled:bg-pink-500/50 disabled:cursor-not-allowed transition-opacity'
                         >
                             {
-                                isLoading ? "Sigining..." : "Sign up"
+                                isLoading ? "Signing up..." : "Sign up"
                             }
                         </button>
                     </form>
@@ -196,16 +201,16 @@ const Page = () => {
 
                         </div>
 
-                        <div className='flex justify-center  gap-5'>
-                            <a href="" className='rounded-full group  text-black bg-white flex items-center justify-center p-2  '>
+                        <div className='flex justify-center gap-5'>
+                            <button type="button" className='rounded-full group text-black bg-white flex items-center justify-center p-2 cursor-pointer hover:bg-gray-100'>
                                 <BsGoogle className='group-hover:fill-pink-600' />
-                            </a>
-                            <a href="" className='rounded-full text-black bg-white flex items-center justify-center p-2  group'>
+                            </button>
+                            <button type="button" className='rounded-full text-black bg-white flex items-center justify-center p-2 group cursor-pointer hover:bg-gray-100'>
                                 <BsGithub className='group-hover:fill-pink-600' />
-                            </a>
-                            <a href="" className='rounded-full text-black bg-white flex items-center justify-center p-2 group '>
+                            </button>
+                            <button type="button" className='rounded-full text-black bg-white flex items-center justify-center p-2 group cursor-pointer hover:bg-gray-100'>
                                 <FaFacebook className='group-hover:fill-pink-600' />
-                            </a>
+                            </button>
                         </div>
                     </div>
                 </div>

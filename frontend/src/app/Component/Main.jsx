@@ -13,12 +13,11 @@ export const Main = () => {
       <Carousel />
 
       {/* New arrivals */}
-      <div className='overflow-x-auto  scrollbar-none  flex xl:justify-center flex-wrap gap-5 md:gap-10  bg-white py-10 mx-auto md:px-10 px-2'>
+      <div className='overflow-x-auto scrollbar-none flex xl:justify-center flex-wrap gap-5 md:gap-10 bg-white py-10 mx-auto md:px-10 px-2'>
         {
-          newArrivals.map(({ image, title, price, offer_price }, i) => (
-            <Card key={i} image={image} title={title} price={price} offer_price={offer_price} />
+          newArrivals.map(({ id, image, title, price, offer_price }, i) => (
+            <Card key={i} id={id || `new-${i + 1}`} image={image} title={title} price={price} offer_price={offer_price} />
           ))
-
         }
       </div>
       {/* Pants */}
@@ -26,10 +25,10 @@ export const Main = () => {
         <div className='text-4xl font-bold font-bricolage text-gray-100 px-10'>
           <h1>Pants</h1>
         </div>
-        <div className='flex gap-5  md:gap-10 flex-wrap overflow-x-auto scrollbar-none px-2 md:px-15 mx-auto py-10'>
+        <div className='flex gap-5 md:gap-10 flex-wrap overflow-x-auto scrollbar-none px-2 md:px-15 mx-auto py-10'>
           {
-            assetsData.pants.slice(0, 8).map(({ img, title, price, offer_price }, i) => (
-              <Card key={i} image={img} title={title} price={price} offer_price={offer_price} />
+            assetsData.pants.slice(0, 8).map(({ id, img, title, price, offer_price }, i) => (
+              <Card key={i} id={id || `pant-${i + 1}`} image={img} title={title} price={price} offer_price={offer_price} />
             ))
           }
         </div>
@@ -41,8 +40,8 @@ export const Main = () => {
         </div>
         <div className='flex md:gap-10 gap-5 flex-wrap px-2 md:px-15 mx-auto py-10 overflow-x-auto scrollbar-none'>
           {
-            assetsData.shirts.slice(0, 8).map(({ img, title, price, offer_price }, i) => (
-              <Card key={i} image={img} title={title} price={price} offer_price={offer_price} />
+            assetsData.shirts.slice(0, 8).map(({ id, img, title, price, offer_price }, i) => (
+              <Card key={i} id={id || `shirt-${i + 1}`} image={img} title={title} price={price} offer_price={offer_price} />
             ))
           }
         </div>

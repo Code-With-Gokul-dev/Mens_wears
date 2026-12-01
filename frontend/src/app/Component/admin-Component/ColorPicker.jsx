@@ -37,7 +37,9 @@ const ColorPicker = ({ control }) => {
     { color: 'Khaki', colorHex: '#f0e68c' },
     { color: 'Beige', colorHex: '#f5f5dc' },
     { color: 'Mint', colorHex: '#f5fffa' },
-    { color: 'Crimson', colorHex: '#dc143c' }
+    { color: 'Crimson', colorHex: '#dc143c' },
+    { color: 'Pale', colorHex: '#B9CAC2' },
+
   ], [])
 
   return (
@@ -45,11 +47,12 @@ const ColorPicker = ({ control }) => {
       name="colors"
       control={control}
       defaultValue={[]}
-      render={({ field }) => {
-        
+      rules={{ required: "Choose Atleast One Color" }}
+      render={({ field, fieldState }) => {
+
         const currentSelection = field.value || []
 
-        
+
         const filteredColors = colors.filter((colorObj) => {
           const matchesSearch = colorObj.color.toLowerCase().includes(searchTerm.toLowerCase())
           const isAlreadySelected = currentSelection.some(item => item.color === colorObj.color)
@@ -58,7 +61,7 @@ const ColorPicker = ({ control }) => {
 
         const handleSelect = (colorObj) => {
           field.onChange([...currentSelection, colorObj])
-          setSearchTerm('') 
+          setSearchTerm('')
         }
 
         const handleRemove = (colorObj) => {
@@ -70,47 +73,51 @@ const ColorPicker = ({ control }) => {
             {/* Input container with tags */}
             <div className="bg-gray-100 border border-gray-400 rounded p-3 flex flex-wrap gap-1.5 items-center">
               {currentSelection.map((item, idx) => (
-                <span 
-                  key={idx} 
+                <span
+                  key={idx}
                   className="flex items-center gap-1.5 bg-white border border-gray-300 rounded-full px-2.5 py-1 text-xs text-black shadow-sm"
                 >
-                  <span 
-                    style={{ backgroundColor: item.colorHex }} 
-                    className="w-3 h-3 rounded-full border border-gray-300 inline-block" 
+                  <span
+                    style={{ backgroundColor: item.colorHex }}
+                    className="w-3 h-3 rounded-full border border-gray-300 inline-block"
                   />
                   <span>{item.color}</span>
-                  <button 
-                    type="button" 
-                    onClick={() => handleRemove(item)} 
+                  <button
+                    type="button"
+                    onClick={() => handleRemove(item)}
                     className="text-gray-400 hover:text-black font-bold ml-0.5"
                   >
                     &times;
                   </button>
                 </span>
               ))}
-              
-              <input 
-                className="bg-transparent outline-none flex-1 min-w-25 text-sm text-black placeholder:text-gray-400 px-1" 
-                onChange={(e) => setSearchTerm(e.target.value)} 
-                value={searchTerm} 
-                type="search" 
-                placeholder={currentSelection.length === 0 ? "Product colors..." : "Add more..."} 
+
+              <input
+                className="bg-transparent outline-none flex-1 min-w-25 text-sm text-black placeholder:text-gray-400 px-1"
+                onChange={(e) => setSearchTerm(e.target.value)}
+                value={searchTerm}
+                type="search"
+                placeholder={currentSelection.length === 0 ? "Product colors..." : "Add more..."}
               />
+
             </div>
+            {fieldState.error && (
+              <p className='text-xs text-red-500'>{fieldState.error.message}</p>
+            )}
 
             {/* Dropdown list - only displays if searching */}
             {searchTerm && filteredColors.length > 0 && (
               <div className="bg-white absolute left-0 right-0 top-16 border border-gray-200 rounded-lg shadow-md max-h-60 overflow-y-auto z-10 scrollbar-thin scrollbar-thumb-gray-400">
                 <ul className="p-0 m-0 list-none">
                   {filteredColors.map((colorObj, i) => (
-                    <li 
-                      key={i} 
-                      onClick={() => handleSelect(colorObj)} 
+                    <li
+                      key={i}
+                      onClick={() => handleSelect(colorObj)}
                       className="flex gap-2 bg-white hover:bg-gray-100 p-2 items-center cursor-pointer select-none"
                     >
-                      <span 
-                        style={{ backgroundColor: colorObj.colorHex }} 
-                        className="rounded-full w-5 h-5 block border border-gray-300/70" 
+                      <span
+                        style={{ backgroundColor: colorObj.colorHex }}
+                        className="rounded-full w-5 h-5 block border border-gray-300/70"
                       />
                       <span className="text-black text-sm">{colorObj.color}</span>
                     </li>

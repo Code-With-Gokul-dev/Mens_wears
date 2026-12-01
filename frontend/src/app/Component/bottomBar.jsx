@@ -1,14 +1,15 @@
 'use client'
 import { Search, ShoppingCart, User2 } from 'lucide-react'
 import React, { useState, useEffect } from 'react'
-import { useCart } from '../../../context/cartContext'
+import { useCart } from '@/context/cartContext'
 import { useSelector } from 'react-redux'
 import { useRouter } from 'next/navigation'
 
 const BottomBar = () => {
   const [isVisible, setIsVisible] = useState(false);
   const user = useSelector((state) => state.auth.user);
-  const cartItemCount = useSelector((state) => state.auth?.user?.cart?.items)
+  const cartItems = useSelector((state) => state.items?.items || state.items?.value || []);
+  const cartItemCount = cartItems?.length || 0;
   const { openCart } = useCart();
   const router = useRouter();
   useEffect(() => {
@@ -44,14 +45,14 @@ const BottomBar = () => {
 
       {/* Profile Icon */}
       <button onClick={handleUser} aria-label="Profile" className='w-7 h-7 flex items-center justify-center text-white hover:scale-110 transition-transform duration-300 ease-in-out'>
-        {user !== null ? (<span className='w-8 h-8 flex justify-center text-black bg-white rounded-full items-center uppercase font-semibold font-bricolage '>{user?.username[0]}</span>) : (<User2 size={24} />)}
+        {user ? (<span className='w-8 h-8 flex justify-center text-black bg-white rounded-full items-center uppercase font-semibold font-bricolage '>{(user?.username || user?.name || user?.email || 'U')[0]}</span>) : (<User2 size={24} />)}
       </button>
 
       {/* Cart Icon */}
       <button onClick={openCart} aria-label="Shopping Cart" className='relative w-7 h-7 flex items-center justify-center text-white hover:scale-110 transition-transform duration-300 ease-in-out'>
         <span className='absolute -right-2 -top-2 bg-red-600 font-sans font-bold rounded-full w-5 h-5 flex items-center justify-center text-[10px] text-white animate-pulse'>
           {
-            cartItemCount !== null && cartItemCount?.length > 0 && (<span>{cartItemCount.length}</span>)
+            cartItemCount > 0 && (<span>{cartItemCount}</span>)
           }
         </span>
         <ShoppingCart className='text-white' />
