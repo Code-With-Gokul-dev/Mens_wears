@@ -12,6 +12,7 @@ import { FaFacebook } from 'react-icons/fa'
 import { useDispatch } from 'react-redux'
 import Notify from '@/app/Component/alert';
 import { setCredentials } from '@/app/features/authStore/authServices'
+import { BiLogInCircle } from 'react-icons/bi'
 
 const Page = () => {
     const navigate = useRouter();
@@ -20,8 +21,11 @@ const Page = () => {
     const {
         handleSubmit,
         register,
+        watch,
         formState: { errors, isValid }
-    } = useForm({ mode: "onChange" })
+    } = useForm({ mode: "onChange" });
+
+    const passwordValue = watch("password");
 
     const [registerUser, { isLoading, error }] = useRegisterUserMutation();
     const [getUser, { isLoading: isProfileLoading }] = useLazyGetMeQuery();
@@ -39,26 +43,28 @@ const Page = () => {
             }
         }
         try {
-
             const registerNewUser = await registerUser(processedData).unwrap();
 
             if (registerNewUser) {
-                const me = await getUser().unwrap();
-                const actualUser = me?.user || me?.data || me;
+                let actualUser = registerNewUser?.user;
+                if (!actualUser) {
+                    try {
+                        const me = await getUser().unwrap();
+                        actualUser = me?.user || me?.data || me;
+                    } catch (_) {}
+                }
 
-                // 3. Dispatch again with both token and the newly fetched user data
-                dispatch(setCredentials({
-                    user: actualUser,
-                }));
-
-
+                if (actualUser) {
+                    dispatch(setCredentials({
+                        user: actualUser,
+                    }));
+                }
             }
-            // 4. Redirect after everything is successfully loaded
-            Notify("Register successfull", "success")
-            navigate.push("/")
+            Notify("Registered successfully", "success");
+            navigate.push("/");
 
         } catch (e) {
-            Notify("Registration failed. Please try again.", "error");
+            Notify(e?.data?.message || "Registration failed. Please try again.", "error");
         }
     }
 
@@ -79,7 +85,7 @@ const Page = () => {
                     {/* Sign in page nav link */}
                     <div className="absolute top-[20%] left-10 p-2 bg-white border border-slate-100 rounded-full group flex gap-2 items-center transition-all duration-300 ease-in-out shadow-sm max-w-11 hover:max-w-75 overflow-hidden">
                         <div className="shrink-0 ">
-                            <LogIn className="stroke-pink-500" />
+                            <BiLogInCircle className="fill-pink-500 text-2xl" />
                         </div>
                         <div className="opacity-0 -translate-x-4 pointer-events-none group-hover:opacity-100 group-hover:translate-x-0 group-hover:pointer-events-auto transition-all duration-300 ease-out whitespace-nowrap">
                             <Link
@@ -105,7 +111,7 @@ const Page = () => {
                                     inputName="first_name"
                                     rules={{ required: "First name is required" }}
                                     errors={errors}
-                                    style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black"
+                                    style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black placeholder:text-gray-400"
                                 />
                             </div>
                             <div className='w-full'>
@@ -116,7 +122,7 @@ const Page = () => {
                                     inputName="last_name"
                                     rules={{ required: "Last name is required" }}
                                     errors={errors}
-                                    style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black"
+                                    style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black placeholder:text-gray-400"
                                 />
                             </div>
                         </div>
@@ -136,7 +142,7 @@ const Page = () => {
                                     }
                                 }}
                                 errors={errors}
-                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black"
+                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black placeholder:text-gray-400"
                             />
                         </div>
 
@@ -152,7 +158,7 @@ const Page = () => {
                                     minLength: { value: 6, message: "Must be at least 6 characters" }
                                 }}
                                 errors={errors}
-                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black"
+                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black placeholder:text-gray-400"
                             />
                         </div>
 
@@ -168,17 +174,17 @@ const Page = () => {
                                     validate: (value) => value === passwordValue || "Passwords do not match"
                                 }}
                                 errors={errors}
-                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black"
+                                style="w-full rounded-md border-0 bg-white/5 p-2 shadow-sm ring-1 ring-inset ring-white/10 outline-none focus:ring-2 focus:ring-inset focus:ring-white transition-all text-black placeholder:text-gray-400"
                             />
                         </div>
 
                         <button
                             type="submit"
                             disabled={!isValid}
-                            className='text-black bg-pink-600 cursor-pointer p-2 rounded font-semibold disabled:bg-pink-500  disabled:cursor-not-allowed transition-opacity'
+                            className='text-white bg-pink-600 cursor-pointer p-2 rounded font-semibold disabled:bg-pink-500/50 disabled:cursor-not-allowed transition-opacity'
                         >
                             {
-                                isLoading ? "Sigining..." : "Sign up"
+                                isLoading ? "Signing up..." : "Sign up"
                             }
                         </button>
                     </form>
@@ -195,16 +201,16 @@ const Page = () => {
 
                         </div>
 
-                        <div className='flex justify-center  gap-5'>
-                            <a href="" className='rounded-full group  text-black bg-white flex items-center justify-center p-2  '>
+                        <div className='flex justify-center gap-5'>
+                            <button type="button" className='rounded-full group text-black bg-white flex items-center justify-center p-2 cursor-pointer hover:bg-gray-100'>
                                 <BsGoogle className='group-hover:fill-pink-600' />
-                            </a>
-                            <a href="" className='rounded-full text-black bg-white flex items-center justify-center p-2  group'>
+                            </button>
+                            <button type="button" className='rounded-full text-black bg-white flex items-center justify-center p-2 group cursor-pointer hover:bg-gray-100'>
                                 <BsGithub className='group-hover:fill-pink-600' />
-                            </a>
-                            <a href="" className='rounded-full text-black bg-white flex items-center justify-center p-2 group '>
+                            </button>
+                            <button type="button" className='rounded-full text-black bg-white flex items-center justify-center p-2 group cursor-pointer hover:bg-gray-100'>
                                 <FaFacebook className='group-hover:fill-pink-600' />
-                            </a>
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -213,9 +219,9 @@ const Page = () => {
                 <div className='bg-pink-600 md:block hidden relative py-5 px-10'>
                     {/* Back btn */}
 
-                    <Link href="/" className='text-4xl text-white flex justify-end items-center font-bricolage font-semibold group/back '>
+                    <div className='flex justify-end '> <Link href="/" className='text-4xl text-white flex justify-end items-center font-bricolage font-semibold group/back '>
                         X Wears<ChevronRight className='size-8 group-hover/back:translate-x-3 transform-cpu ease-in-out duration-300 transition-transform' />
-                    </Link>
+                    </Link></div>
 
                     {/* Content */}
                     <div className=' w-100 h-50 rounded-md py-15 '>

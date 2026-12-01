@@ -4,6 +4,10 @@ import cors from "cors"
 import cookieParser from "cookie-parser";
 import register from "./routes/register.route.js";
 import authRoutes from "./routes/auth.route.js";
+import { productRoute } from "./routes/product.route.js";
+import orderRoute from "./routes/order.route.js";
+import { UPLOAD_DIR } from "./config/upload.config.js";
+import path from "path";
 
 // Initialize the express server
 const app = express();
@@ -30,6 +34,10 @@ app.use(cors({
 
 app.use("/", authRoutes);
 app.use("/", base);
-app.use("/register", register)
+app.use("/register", register);
+app.use("/product", productRoute)
+app.use("/order", orderRoute)
+app.use("/uploads", express.static(UPLOAD_DIR));
+app.use("/uploads", express.static(path.resolve("./uploads")));
 
 export default app;
